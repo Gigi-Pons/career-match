@@ -1,0 +1,21 @@
+{
+  "name": "careermatch",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @careermatch/shared && concurrently -n api,web -c blue,green \"npm run dev -w @careermatch/api\" \"npm run dev -w @careermatch/web\"",
+    "dev:api": "npm run dev -w @careermatch/api",
+    "dev:web": "npm run dev -w @careermatch/web",
+    "build": "npm run build -w @careermatch/shared && npm run build -w @careermatch/db && npm run build -w @careermatch/api && npm run build -w @careermatch/web",
+    "db:generate": "npm run generate -w @careermatch/db",
+    "db:migrate": "npm run migrate -w @careermatch/db",
+    "db:studio": "npm run studio -w @careermatch/db"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.3"
+  }
+}
