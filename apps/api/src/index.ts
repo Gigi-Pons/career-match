@@ -1,7 +1,7 @@
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
-import { HealthResponseSchema } from "@careermatch/shared";
+import { ProfileSchema } from "@careermatch/shared";
 
 const app = express();
 const port = Number(process.env.API_PORT ?? 3001);
@@ -9,11 +9,19 @@ const port = Number(process.env.API_PORT ?? 3001);
 app.use(cors());
 app.use(express.json());
 
-app.get("/health", (_req, res) => {
-  const payload = HealthResponseSchema.parse({
-    status: "ok",
-    service: "CareerMatch",
-  });
+app.get("/profiles", (_req, res) => {
+  const payload = ProfileSchema.array().parse([
+    {
+      id: "1",
+      firstName: "Alex",
+      lastName: "Rivera",
+      title: "Full Stack Developer",
+      location: "Austin, TX",
+      skills: ["TypeScript", "React", "Node.js", "PostgreSQL"],
+      bio: "Full stack developer with 6 years of experience building scalable web applications.",
+      videoUrl: "https://example.com/videos/alex-rivera.mp4",
+    },
+  ]);
   res.json(payload);
 });
 
