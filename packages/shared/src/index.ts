@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const ProfileSchema = z.object({
+export const CandidateProfileSchema = z.object({
   id: z.string(),
   firstName: z.string(),
   lastName: z.string(),
@@ -10,4 +10,4 @@ export const ProfileSchema = z.object({
   bio: z.string(),
   videoUrl: z.string(),
 });
-export type Profile = z.infer<typeof ProfileSchema>;
+export type CandidateProfile = z.infer<typeof CandidateProfileSchema>;

@@ -12,7 +12,7 @@ enum SwipeAction {
   PASS
 }
 
-model Profile {
+model CandidateProfile {
   id        String   @id @default(cuid())
   firstName String   @map("first_name")
   lastName  String   @map("last_name")
@@ -26,20 +26,20 @@ model Profile {
 
   swipes Swipe[]
 
-  @@map("profiles")
+  @@map("candidate_profiles")
 }
 
 model Swipe {
-  id          String      @id @default(cuid())
-  recruiterId String      @map("recruiter_id")
-  profileId   String      @map("profile_id")
-  action      SwipeAction
-  createdAt   DateTime    @default(now()) @map("created_at")
-  updatedAt   DateTime    @updatedAt @map("updated_at")
+  id                 String      @id @default(cuid())
+  recruiterId        String      @map("recruiter_id")
+  candidateProfileId String      @map("candidate_profile_id")
+  action             SwipeAction
+  createdAt          DateTime    @default(now()) @map("created_at")
+  updatedAt          DateTime    @updatedAt @map("updated_at")
 
-  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  candidateProfile CandidateProfile @relation(fields: [candidateProfileId], references: [id], onDelete: Cascade)
 
-  @@unique([recruiterId, profileId])
+  @@unique([recruiterId, candidateProfileId])
   @@index([recruiterId])
   @@map("swipes")
 }

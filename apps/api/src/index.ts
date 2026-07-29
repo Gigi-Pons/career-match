@@ -1,7 +1,7 @@
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
-import { ProfileSchema } from "@careermatch/shared";
+import { CandidateProfileSchema } from "@careermatch/shared";
 
 const app = express();
 const port = Number(process.env.API_PORT ?? 3001);
@@ -9,8 +9,8 @@ const port = Number(process.env.API_PORT ?? 3001);
 app.use(cors());
 app.use(express.json());
 
-app.get("/profiles", (_req, res) => {
-  const payload = ProfileSchema.array().parse([
+app.get("/candidate-profiles", (_req, res) => {
+  const payload = CandidateProfileSchema.array().parse([
     {
       id: "1",
       firstName: "Alex",

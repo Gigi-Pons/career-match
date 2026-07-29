@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
-import type { Profile } from "@careermatch/shared";
+import type { CandidateProfile } from "@careermatch/shared";
 
 const apiUrl = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
 export function App() {
-  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [candidateProfiles, setCandidateProfiles] = useState<CandidateProfile[]>(
+    [],
+  );
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch(`${apiUrl}/profiles`)
+    fetch(`${apiUrl}/candidate-profiles`)
       .then((res) => {
         if (!res.ok) throw new Error(`API returned ${res.status}`);
-        return res.json() as Promise<Profile[]>;
+        return res.json() as Promise<CandidateProfile[]>;
       })
-      .then(setProfiles)
+      .then(setCandidateProfiles)
       .catch((err: Error) => setError(err.message));
   }, []);
 
@@ -28,19 +30,26 @@ export function App() {
       </header>
 
       <section className="status-card">
-        <h2>Profiles</h2>
+        <h2>Candidate Profiles</h2>
         {error && <p className="error">Could not reach API: {error}</p>}
-        {!error && profiles.length === 0 && <p>Loading profiles...</p>}
-        {profiles.map((profile) => (
-          <article key={profile.id}>
+        {!error && candidateProfiles.length === 0 && (
+          <p>Loading candidate profiles...</p>
+        )}
+        {candidateProfiles.map((candidateProfile) => (
+          <article key={candidateProfile.id}>
             <p className="ok">
-              {profile.firstName} {profile.lastName} — {profile.title}
+              {candidateProfile.firstName} {candidateProfile.lastName} —{" "}
+              {candidateProfile.title}
             </p>
-            <p>{profile.location}</p>
-            <p>{profile.bio}</p>
-            <p>Skills: {profile.skills.join(", ")}</p>
+            <p>{candidateProfile.location}</p>
+            <p>{candidateProfile.bio}</p>
+            <p>Skills: {candidateProfile.skills.join(", ")}</p>
             <p>
-              <a href={profile.videoUrl} target="_blank" rel="noreferrer">
+              <a
+                href={candidateProfile.videoUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
                 Watch intro video
               </a>
             </p>
