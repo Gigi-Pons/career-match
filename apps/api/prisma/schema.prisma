@@ -7,11 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum SwipeAction {
-  LIKE
-  PASS
-}
-
 model CandidateProfile {
   id        String   @id @default(cuid())
   firstName String   @map("first_name")
@@ -23,23 +18,26 @@ model CandidateProfile {
   videoUrl  String   @map("video_url")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
-
-  swipes Swipe[]
+  swipes    Swipe[]
 
   @@map("candidate_profiles")
 }
 
 model Swipe {
-  id                 String      @id @default(cuid())
-  recruiterId        String      @map("recruiter_id")
-  candidateProfileId String      @map("candidate_profile_id")
+  id                 String           @id @default(cuid())
+  recruiterId        String           @map("recruiter_id")
+  candidateProfileId String           @map("candidate_profile_id")
   action             SwipeAction
-  createdAt          DateTime    @default(now()) @map("created_at")
-  updatedAt          DateTime    @updatedAt @map("updated_at")
-
-  candidateProfile CandidateProfile @relation(fields: [candidateProfileId], references: [id], onDelete: Cascade)
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+  candidateProfile   CandidateProfile @relation(fields: [candidateProfileId], references: [id], onDelete: Cascade)
 
   @@unique([recruiterId, candidateProfileId])
   @@index([recruiterId])
   @@map("swipes")
+}
+
+enum SwipeAction {
+  LIKE
+  PASS
 }
