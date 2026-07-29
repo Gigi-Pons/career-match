@@ -7,157 +7,39 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum PlayerPosition {
-  QB
-  RB
-  WR
-  TE
+enum SwipeAction {
+  LIKE
+  PASS
 }
 
-enum PickDirection {
-  OVER
-  UNDER
-}
-
-enum PickResult {
-  PENDING
-  CORRECT
-  WRONG
-  PUSH
-  VOID
-}
-
-enum GameStatus {
-  SCHEDULED
-  IN_PROGRESS
-  FINAL
-  POSTPONED
-}
-
-model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  displayName  String   @map("display_name")
-  passwordHash String   @map("password_hash")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
-
-  picks Pick[]
-
-  @@map("users")
-}
-
-model Season {
-  id        Int      @id @default(autoincrement())
-  year      Int      @unique
+model Profile {
+  id        String   @id @default(cuid())
+  firstName String   @map("first_name")
+  lastName  String   @map("last_name")
+  title     String
+  location  String
+  skills    String[]
+  bio       String
+  videoUrl  String   @map("video_url")
   createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
-  weeks NflWeek[]
+  swipes Swipe[]
 
-  @@map("seasons")
+  @@map("profiles")
 }
 
-model NflWeek {
-  id         Int      @id @default(autoincrement())
-  seasonId   Int      @map("season_id")
-  weekNumber Int      @map("week_number")
-  lockAt     DateTime @map("lock_at")
-  createdAt  DateTime @default(now()) @map("created_at")
+model Swipe {
+  id          String      @id @default(cuid())
+  recruiterId String      @map("recruiter_id")
+  profileId   String      @map("profile_id")
+  action      SwipeAction
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
 
-  season Season @relation(fields: [seasonId], references: [id])
-  games  Game[]
-  picks  Pick[]
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
-  @@unique([seasonId, weekNumber])
-  @@map("nfl_weeks")
-}
-
-model Team {
-  id         String   @id @default(cuid())
-  externalId String?  @unique @map("external_id")
-  name       String
-  abbreviation String
-  createdAt  DateTime @default(now()) @map("created_at")
-
-  players       Player[]
-  homeGames     Game[]   @relation("HomeTeam")
-  awayGames     Game[]   @relation("AwayTeam")
-
-  @@map("teams")
-}
-
-model Game {
-  id           String     @id @default(cuid())
-  externalId   String?    @unique @map("external_id")
-  nflWeekId    Int        @map("nfl_week_id")
-  homeTeamId   String     @map("home_team_id")
-  awayTeamId   String     @map("away_team_id")
-  kickoffAt    DateTime   @map("kickoff_at")
-  status       GameStatus @default(SCHEDULED)
-  createdAt    DateTime   @default(now()) @map("created_at")
-  updatedAt    DateTime   @updatedAt @map("updated_at")
-
-  nflWeek          NflWeek           @relation(fields: [nflWeekId], references: [id])
-  homeTeam         Team              @relation("HomeTeam", fields: [homeTeamId], references: [id])
-  awayTeam         Team              @relation("AwayTeam", fields: [awayTeamId], references: [id])
-  playerGameStats  PlayerGameStat[]
-
-  @@map("games")
-}
-
-model Player {
-  id         String         @id @default(cuid())
-  externalId String?        @unique @map("external_id")
-  teamId     String         @map("team_id")
-  name       String
-  position   PlayerPosition
-  createdAt  DateTime       @default(now()) @map("created_at")
-  updatedAt  DateTime       @updatedAt @map("updated_at")
-
-  team            Team             @relation(fields: [teamId], references: [id])
-  playerGameStats PlayerGameStat[]
-  picks           Pick[]
-
-  @@map("players")
-}
-
-model PlayerGameStat {
-  id             String   @id @default(cuid())
-  playerId       String   @map("player_id")
-  gameId         String   @map("game_id")
-  passingYards   Int      @default(0) @map("passing_yards")
-  rushingYards   Int      @default(0) @map("rushing_yards")
-  receivingYards Int      @default(0) @map("receiving_yards")
-  participated   Boolean  @default(true)
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
-
-  player Player @relation(fields: [playerId], references: [id])
-  game   Game   @relation(fields: [gameId], references: [id])
-
-  @@unique([playerId, gameId])
-  @@map("player_game_stats")
-}
-
-model Pick {
-  id           String        @id @default(cuid())
-  userId       String        @map("user_id")
-  nflWeekId    Int           @map("nfl_week_id")
-  playerId     String        @map("player_id")
-  direction    PickDirection
-  yardageLine  Int           @map("yardage_line")
-  result       PickResult    @default(PENDING)
-  gamePoints   Int           @default(0) @map("game_points")
-  actualYards  Int?          @map("actual_yards")
-  lockedAt     DateTime?     @map("locked_at")
-  scoredAt     DateTime?     @map("scored_at")
-  createdAt    DateTime      @default(now()) @map("created_at")
-  updatedAt    DateTime      @updatedAt @map("updated_at")
-
-  user    User    @relation(fields: [userId], references: [id])
-  nflWeek NflWeek @relation(fields: [nflWeekId], references: [id])
-  player  Player  @relation(fields: [playerId], references: [id])
-
-  @@unique([userId, nflWeekId, playerId])
-  @@map("picks")
+  @@unique([recruiterId, profileId])
+  @@index([recruiterId])
+  @@map("swipes")
 }
