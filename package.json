@@ -12,6 +12,7 @@
     "build": "npm run build -w @careermatch/shared && npm run build -w @careermatch/api && npm run build -w @careermatch/web",
     "db:generate": "npm run db:generate -w @careermatch/api",
     "db:migrate": "npm run db:migrate -w @careermatch/api",
+    "db:seed": "npm run db:seed -w @careermatch/api",
     "db:studio": "npm run db:studio -w @careermatch/api"
   },
   "devDependencies": {
