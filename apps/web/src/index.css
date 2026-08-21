@@ -40,22 +40,79 @@ h1 {
   color: #a3a3a3;
 }
 
-.status-card {
+.feed {
   margin-top: 2rem;
-  padding: 1.25rem 1.5rem;
+}
+
+.profile-card {
+  padding: 1.5rem;
   border: 1px solid #262626;
   border-radius: 12px;
   background: #171717;
 }
 
-.status-card h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1rem;
+.profile-name {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+  font-weight: 700;
 }
 
-.ok {
-  margin: 0;
+.profile-title {
+  margin: 0 0 0.25rem;
   color: #86efac;
+}
+
+.profile-location,
+.profile-bio,
+.profile-skills {
+  margin: 0.75rem 0 0;
+  color: #d4d4d4;
+}
+
+.profile-card a {
+  color: #7dd3fc;
+}
+
+.actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.action-button {
+  flex: 1;
+  padding: 0.85rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.action-button.pass {
+  color: #fecaca;
+  background: #450a0a;
+  border-color: #7f1d1d;
+}
+
+.action-button.like {
+  color: #bbf7d0;
+  background: #052e16;
+  border-color: #14532d;
+}
+
+.action-button:hover {
+  filter: brightness(1.1);
+}
+
+.empty-state {
+  margin: 0;
+  padding: 1.5rem;
+  border: 1px solid #262626;
+  border-radius: 12px;
+  background: #171717;
+  color: #a3a3a3;
+  text-align: center;
 }
 
 .error {

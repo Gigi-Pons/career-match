@@ -7,6 +7,8 @@ export function App() {
   const [candidateProfiles, setCandidateProfiles] = useState<CandidateProfile[]>(
     [],
   );
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -15,9 +17,20 @@ export function App() {
         if (!res.ok) throw new Error(`API returned ${res.status}`);
         return res.json() as Promise<CandidateProfile[]>;
       })
-      .then(setCandidateProfiles)
-      .catch((err: Error) => setError(err.message));
+      .then((profiles) => {
+        setCandidateProfiles(profiles);
+        setCurrentIndex(0);
+      })
+      .catch((err: Error) => setError(err.message))
+      .finally(() => setIsLoading(false));
   }, []);
+
+  const currentProfile = candidateProfiles[currentIndex];
+  const hasMoreCandidates = currentIndex < candidateProfiles.length;
+
+  function advanceToNextCandidate() {
+    setCurrentIndex((index) => index + 1);
+  }
 
   return (
     <main className="app">
@@ -29,32 +42,55 @@ export function App() {
         </p>
       </header>
 
-      <section className="status-card">
-        <h2>Candidate Profiles</h2>
+      <section className="feed">
         {error && <p className="error">Could not reach API: {error}</p>}
-        {!error && candidateProfiles.length === 0 && (
-          <p>Loading candidate profiles...</p>
-        )}
-        {candidateProfiles.map((candidateProfile) => (
-          <article key={candidateProfile.id}>
-            <p className="ok">
-              {candidateProfile.firstName} {candidateProfile.lastName} —{" "}
-              {candidateProfile.title}
-            </p>
-            <p>{candidateProfile.location}</p>
-            <p>{candidateProfile.bio}</p>
-            <p>Skills: {candidateProfile.skills.join(", ")}</p>
-            <p>
-              <a
-                href={candidateProfile.videoUrl}
-                target="_blank"
-                rel="noreferrer"
+        {isLoading && !error && <p>Loading candidate profiles...</p>}
+
+        {!isLoading && !error && currentProfile && (
+          <>
+            <article className="profile-card">
+              <p className="profile-name">
+                {currentProfile.firstName} {currentProfile.lastName}
+              </p>
+              <p className="profile-title">{currentProfile.title}</p>
+              <p className="profile-location">{currentProfile.location}</p>
+              <p className="profile-bio">{currentProfile.bio}</p>
+              <p className="profile-skills">
+                Skills: {currentProfile.skills.join(", ")}
+              </p>
+              <p>
+                <a
+                  href={currentProfile.videoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Watch intro video
+                </a>
+              </p>
+            </article>
+
+            <div className="actions">
+              <button
+                type="button"
+                className="action-button pass"
+                onClick={advanceToNextCandidate}
               >
-                Watch intro video
-              </a>
-            </p>
-          </article>
-        ))}
+                Pass
+              </button>
+              <button
+                type="button"
+                className="action-button like"
+                onClick={advanceToNextCandidate}
+              >
+                Like
+              </button>
+            </div>
+          </>
+        )}
+
+        {!isLoading && !error && !hasMoreCandidates && (
+          <p className="empty-state">No more candidates to review.</p>
+        )}
       </section>
     </main>
   );
