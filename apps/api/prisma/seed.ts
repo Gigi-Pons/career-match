@@ -4,13 +4,13 @@ const prisma = new PrismaClient();
 
 const candidateProfiles = [
   {
-    firstName: "Alex",
-    lastName: "Rivera",
-    title: "Full Stack Developer",
+    firstName: "Orlando",
+    lastName: "Uribe",
+    title: "Sprinter",
     location: "Austin, TX",
     skills: ["TypeScript", "React", "Node.js", "PostgreSQL"],
     bio: "Full stack developer with 6 years of experience building scalable web applications for startups and mid-size teams.",
-    videoUrl: "https://example.com/videos/alex-rivera.mp4",
+    videoUrl: "/videos/alex-rivera.mp4",
   },
   {
     firstName: "Jordan",

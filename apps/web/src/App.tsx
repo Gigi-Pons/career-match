@@ -58,15 +58,16 @@ export function App() {
               <p className="profile-skills">
                 Skills: {currentProfile.skills.join(", ")}
               </p>
-              <p>
-                <a
-                  href={currentProfile.videoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Watch intro video
-                </a>
-              </p>
+              <video
+                key={currentProfile.id}
+                className="profile-video"
+                src={currentProfile.videoUrl}
+                controls
+                playsInline
+                preload="metadata"
+              >
+                Your browser does not support embedded video.
+              </video>
             </article>
 
             <div className="actions">
