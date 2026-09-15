@@ -13,10 +13,17 @@
     "db:generate": "npm run db:generate -w @careermatch/api",
     "db:migrate": "npm run db:migrate -w @careermatch/api",
     "db:seed": "npm run db:seed -w @careermatch/api",
-    "db:studio": "npm run db:studio -w @careermatch/api"
+    "db:studio": "npm run db:studio -w @careermatch/api",
+    "lint": "eslint apps/api apps/web"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "concurrently": "^9.1.2",
-    "typescript": "^5.8.3"
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.11.0",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.67.0"
   }
 }

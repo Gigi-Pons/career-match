@@ -8,8 +8,8 @@ const candidateProfiles = [
     lastName: "Uribe",
     title: "Sprinter",
     location: "Austin, TX",
-    skills: ["TypeScript", "React", "Node.js", "PostgreSQL"],
-    bio: "Full stack developer with 6 years of experience building scalable web applications for startups and mid-size teams.",
+    skills: [""],
+    bio: "",
     videoUrl: "/videos/alex-rivera.mp4",
   },
   {
