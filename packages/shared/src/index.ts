@@ -11,3 +11,12 @@ export const CandidateProfileSchema = z.object({
   videoUrl: z.string(),
 });
 export type CandidateProfile = z.infer<typeof CandidateProfileSchema>;
+
+export const SwipeActionSchema = z.enum(["LIKE", "PASS"]);
+export type SwipeAction = z.infer<typeof SwipeActionSchema>;
+
+export const CreateSwipeSchema = z.object({
+  candidateProfileId: z.string().min(1),
+  action: SwipeActionSchema,
+});
+export type CreateSwipe = z.infer<typeof CreateSwipeSchema>;

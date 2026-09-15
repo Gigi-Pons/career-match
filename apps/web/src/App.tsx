@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { CandidateProfile } from "@careermatch/shared";
+import type { CandidateProfile, SwipeAction } from "@careermatch/shared";
 
 const apiUrl = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
@@ -9,6 +9,7 @@ export function App() {
   );
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -28,8 +29,30 @@ export function App() {
   const currentProfile = candidateProfiles[currentIndex];
   const hasMoreCandidates = currentIndex < candidateProfiles.length;
 
-  function advanceToNextCandidate() {
-    setCurrentIndex((index) => index + 1);
+  async function handleSwipe(action: SwipeAction) {
+    if (!currentProfile || isSaving) return;
+
+    setIsSaving(true);
+    setError(null);
+
+    try {
+      const res = await fetch(`${apiUrl}/swipes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          candidateProfileId: currentProfile.id,
+          action,
+        }),
+      });
+
+      if (!res.ok) throw new Error(`API returned ${res.status}`);
+
+      setCurrentIndex((index) => index + 1);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save swipe");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -46,7 +69,7 @@ export function App() {
         {error && <p className="error">Could not reach API: {error}</p>}
         {isLoading && !error && <p>Loading candidate profiles...</p>}
 
-        {!isLoading && !error && currentProfile && (
+        {!isLoading && currentProfile && (
           <>
             <article className="profile-card">
               <p className="profile-name">
@@ -74,14 +97,16 @@ export function App() {
               <button
                 type="button"
                 className="action-button pass"
-                onClick={advanceToNextCandidate}
+                disabled={isSaving}
+                onClick={() => handleSwipe("PASS")}
               >
                 Pass
               </button>
               <button
                 type="button"
                 className="action-button like"
-                onClick={advanceToNextCandidate}
+                disabled={isSaving}
+                onClick={() => handleSwipe("LIKE")}
               >
                 Like
               </button>
@@ -89,7 +114,7 @@ export function App() {
           </>
         )}
 
-        {!isLoading && !error && !hasMoreCandidates && (
+        {!isLoading && !hasMoreCandidates && (
           <p className="empty-state">No more candidates to review.</p>
         )}
       </section>
