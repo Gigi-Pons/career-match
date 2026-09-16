@@ -86,6 +86,8 @@ export function App() {
                 className="profile-video"
                 src={currentProfile.videoUrl}
                 controls
+                autoPlay
+                muted
                 playsInline
                 preload="metadata"
               >

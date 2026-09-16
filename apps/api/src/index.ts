@@ -18,6 +18,13 @@ app.use(express.json());
 app.get("/candidate-profiles", async (_req, res) => {
   try {
     const candidateProfiles = await prisma.candidateProfile.findMany({
+      where: {
+        swipes: {
+          none: {
+            recruiterId: DEMO_RECRUITER_ID,
+          },
+        },
+      },
       orderBy: { createdAt: "asc" },
       select: {
         id: true,
