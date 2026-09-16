@@ -4,6 +4,7 @@ import type { CandidateProfile, SwipeAction } from "@careermatch/shared";
 const apiUrl = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
 export function App() {
+  const [hasStartedReviewing, setHasStartedReviewing] = useState(false);
   const [candidateProfiles, setCandidateProfiles] = useState<CandidateProfile[]>(
     [],
   );
@@ -55,35 +56,54 @@ export function App() {
     }
   }
 
+  if (!hasStartedReviewing) {
+    return (
+      <main className="landing">
+        <header className="landing-header">
+          <p className="eyebrow">CareerMatch</p>
+          <h1>Find candidates for the skills you need.</h1>
+          <p className="subtitle">
+            Watch short introduction videos and find candidates that fit your
+            team.
+          </p>
+        </header>
+
+        {error && <p className="error">Could not reach API: {error}</p>}
+
+        <button
+          type="button"
+          className="start-button"
+          disabled={isLoading || Boolean(error)}
+          onClick={() => setHasStartedReviewing(true)}
+        >
+          {isLoading ? "Loading..." : "Start Reviewing"}
+        </button>
+      </main>
+    );
+  }
+
   return (
-    <main className="app">
-      <header>
-        <p className="eyebrow">CareerMatch</p>
-        <h1>Find candidates for the skills you need.</h1>
-        <p className="subtitle">
-          Watch short introduction videos and find candidates that fit your team.
-        </p>
+    <main className="review">
+      <header className="review-topbar">
+        <button
+          type="button"
+          className="menu-button"
+          aria-label="Open menu"
+        >
+          <span className="menu-icon" aria-hidden="true" />
+        </button>
+        <p className="review-brand">CareerMatch</p>
       </header>
 
-      <section className="feed">
+      <section className="review-stage">
         {error && <p className="error">Could not reach API: {error}</p>}
-        {isLoading && !error && <p>Loading candidate profiles...</p>}
 
-        {!isLoading && currentProfile && (
+        {currentProfile && (
           <>
-            <article className="profile-card">
-              <p className="profile-name">
-                {currentProfile.firstName} {currentProfile.lastName}
-              </p>
-              <p className="profile-title">{currentProfile.title}</p>
-              <p className="profile-location">{currentProfile.location}</p>
-              <p className="profile-bio">{currentProfile.bio}</p>
-              <p className="profile-skills">
-                Skills: {currentProfile.skills.join(", ")}
-              </p>
+            <article className="review-card">
               <video
                 key={currentProfile.id}
-                className="profile-video"
+                className="review-video"
                 src={currentProfile.videoUrl}
                 controls
                 autoPlay
@@ -93,6 +113,18 @@ export function App() {
               >
                 Your browser does not support embedded video.
               </video>
+
+              <div className="review-details">
+                <p className="profile-name">
+                  {currentProfile.firstName} {currentProfile.lastName}
+                </p>
+                <p className="profile-title">{currentProfile.title}</p>
+                <p className="profile-location">{currentProfile.location}</p>
+                <p className="profile-bio">{currentProfile.bio}</p>
+                <p className="profile-skills">
+                  Skills: {currentProfile.skills.join(", ")}
+                </p>
+              </div>
             </article>
 
             <div className="actions">

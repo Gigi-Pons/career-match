@@ -15,17 +15,6 @@ body {
   min-height: 100dvh;
 }
 
-.app {
-  width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 3rem 1.5rem;
-  padding-top: max(3rem, env(safe-area-inset-top));
-  padding-right: max(1.5rem, env(safe-area-inset-right));
-  padding-bottom: max(3rem, env(safe-area-inset-bottom));
-  padding-left: max(1.5rem, env(safe-area-inset-left));
-}
-
 .eyebrow {
   margin: 0 0 0.5rem;
   color: #7dd3fc;
@@ -46,15 +35,167 @@ h1 {
   color: #a3a3a3;
 }
 
-.feed {
-  margin-top: 2rem;
+.error {
+  margin: 0;
+  color: #fca5a5;
 }
 
-.profile-card {
-  padding: 1.5rem;
+/* Landing */
+
+.landing {
+  width: 100%;
+  max-width: 720px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rem;
+  padding: 3rem 1.5rem;
+  padding-top: max(3rem, env(safe-area-inset-top));
+  padding-right: max(1.5rem, env(safe-area-inset-right));
+  padding-bottom: max(3rem, env(safe-area-inset-bottom));
+  padding-left: max(1.5rem, env(safe-area-inset-left));
+}
+
+.landing-header {
+  max-width: 36rem;
+}
+
+.start-button {
+  align-self: flex-start;
+  min-height: 48px;
+  padding: 0.9rem 1.5rem;
+  border: 1px solid #14532d;
+  border-radius: 999px;
+  background: #052e16;
+  color: #bbf7d0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.start-button:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.start-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Review (full-screen feed) */
+
+.review {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  background: #0e0f10;
+}
+
+.review-topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+  padding: 0.75rem 1rem;
+}
+
+.menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #262626;
+  border-radius: 10px;
+  background: #171717;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.menu-icon,
+.menu-icon::before,
+.menu-icon::after {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: #f5f5f5;
+  border-radius: 999px;
+}
+
+.menu-icon {
+  position: relative;
+}
+
+.menu-icon::before,
+.menu-icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.menu-icon::before {
+  top: -6px;
+}
+
+.menu-icon::after {
+  top: 6px;
+}
+
+.review-brand {
+  margin: 0;
+  color: #7dd3fc;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.review-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 1rem 1rem;
+  min-height: 0;
+}
+
+.review-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
   border: 1px solid #262626;
   border-radius: 12px;
   background: #171717;
+}
+
+.review-video {
+  display: block;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: min(55vh, 520px);
+  max-height: min(68vh, 720px);
+  background: #000;
+  object-fit: contain;
+  border-radius: 12px 12px 0 0;
+}
+
+.review-details {
+  padding: 1rem 1.25rem 1.25rem;
 }
 
 .profile-name {
@@ -71,25 +212,16 @@ h1 {
 .profile-location,
 .profile-bio,
 .profile-skills {
-  margin: 0.75rem 0 0;
+  margin: 0.5rem 0 0;
   color: #d4d4d4;
   overflow-wrap: anywhere;
-}
-
-.profile-video {
-  display: block;
-  width: 100%;
-  max-height: min(52vh, 480px);
-  margin-top: 1rem;
-  border-radius: 8px;
-  background: #000;
-  object-fit: contain;
 }
 
 .actions {
   display: flex;
   gap: 1rem;
-  margin-top: 1.25rem;
+  flex-shrink: 0;
+  margin-top: 1rem;
 }
 
 .action-button {
@@ -116,7 +248,7 @@ h1 {
   border-color: #14532d;
 }
 
-.action-button:hover {
+.action-button:hover:not(:disabled) {
   filter: brightness(1.1);
 }
 
@@ -126,7 +258,7 @@ h1 {
 }
 
 .empty-state {
-  margin: 0;
+  margin: auto 0;
   padding: 1.5rem;
   border: 1px solid #262626;
   border-radius: 12px;
@@ -135,34 +267,38 @@ h1 {
   text-align: center;
 }
 
-.error {
-  margin: 0;
-  color: #fca5a5;
-}
-
 @media (max-width: 480px) {
-  .app {
+  .landing {
     padding: 1.25rem 1rem;
     padding-top: max(1.25rem, env(safe-area-inset-top));
     padding-right: max(1rem, env(safe-area-inset-right));
     padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
     padding-left: max(1rem, env(safe-area-inset-left));
+    gap: 1.5rem;
   }
 
-  .feed {
-    margin-top: 1.25rem;
+  .start-button {
+    align-self: stretch;
   }
 
-  .profile-card {
-    padding: 1rem;
+  .review-topbar {
+    padding: 0.5rem 0.75rem;
   }
 
-  .profile-video {
-    max-height: min(42vh, 360px);
+  .review-stage {
+    padding: 0 0.75rem 0.75rem;
+  }
+
+  .review-video {
+    min-height: min(48vh, 420px);
+    max-height: min(58vh, 560px);
+  }
+
+  .review-details {
+    padding: 0.85rem 1rem 1rem;
   }
 
   .actions {
     gap: 0.75rem;
-    margin-top: 1rem;
   }
 }
