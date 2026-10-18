@@ -5,9 +5,8 @@ import {
   CandidateProfileSchema,
   CreateSwipeSchema,
 } from "@careermatch/shared";
+import { requireAuth } from "./auth/index.js";
 import { prisma } from "./db.js";
-
-const DEMO_RECRUITER_ID = "demo-recruiter";
 
 const app = express();
 const port = Number(process.env.API_PORT ?? 3001);
@@ -15,13 +14,18 @@ const port = Number(process.env.API_PORT ?? 3001);
 app.use(cors());
 app.use(express.json());
 
-app.get("/candidate-profiles", async (_req, res) => {
+// Auth0 session middleware will attach req.recruiter before requireAuth.
+// Until then, these routes return 401 (demo-recruiter identity removed).
+
+app.get("/candidate-profiles", requireAuth, async (req, res) => {
   try {
+    const recruiterId = req.recruiter!.id;
+
     const candidateProfiles = await prisma.candidateProfile.findMany({
       where: {
         swipes: {
           none: {
-            recruiterId: DEMO_RECRUITER_ID,
+            recruiterId,
           },
         },
       },
@@ -45,13 +49,14 @@ app.get("/candidate-profiles", async (_req, res) => {
   }
 });
 
-app.post("/swipes", async (req, res) => {
+app.post("/swipes", requireAuth, async (req, res) => {
   try {
     const body = CreateSwipeSchema.parse(req.body);
+    const recruiterId = req.recruiter!.id;
 
     const swipe = await prisma.swipe.create({
       data: {
-        recruiterId: DEMO_RECRUITER_ID,
+        recruiterId,
         candidateProfileId: body.candidateProfileId,
         action: body.action,
       },
@@ -67,7 +72,6 @@ app.post("/swipes", async (req, res) => {
 app.get("/", (_req, res) => {
   res.json({ message: "CareerMatch" });
 });
-
 
 app.listen(port, () => {
   console.log(`API running at http://localhost:${port}`);
