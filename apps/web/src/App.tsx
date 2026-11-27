@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 import type { CandidateProfile, SwipeAction } from "@careermatch/shared";
 
-const apiUrl = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
+const apiUrl = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
+
+type AppView = "review" | "liked";
+
+function apiPath(path: string) {
+  return `${apiUrl}${path}`;
+}
 
 export function App() {
   const [hasStartedReviewing, setHasStartedReviewing] = useState(false);
@@ -11,20 +17,108 @@ export function App() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("login") === "failed" ? "Login failed. Try again." : null;
+  });
+  const [needsLogin, setNeedsLogin] = useState(false);
+  const [view, setView] = useState<AppView>("review");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [likedProfiles, setLikedProfiles] = useState<CandidateProfile[]>([]);
+  const [likedRequest, setLikedRequest] = useState(0);
+  const [isLoadingLikes, setIsLoadingLikes] = useState(false);
+  const [likesError, setLikesError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch(`${apiUrl}/candidate-profiles`)
+    if (!menuOpen) return;
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (likedRequest === 0) return;
+
+    let cancelled = false;
+
+    fetch(apiPath("/liked-candidates"), { credentials: "include" })
       .then((res) => {
+        if (res.status === 401) {
+          if (!cancelled) {
+            setNeedsLogin(true);
+            setHasStartedReviewing(false);
+            setMenuOpen(false);
+          }
+          return null;
+        }
         if (!res.ok) throw new Error(`API returned ${res.status}`);
         return res.json() as Promise<CandidateProfile[]>;
       })
       .then((profiles) => {
+        if (cancelled || !profiles) return;
+        setLikedProfiles(profiles);
+        setLikesError(null);
+      })
+      .catch((err: Error) => {
+        if (!cancelled) {
+          setLikesError(`Could not load liked candidates: ${err.message}`);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingLikes(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [likedRequest]);
+
+  function openLikedCandidates() {
+    setView("liked");
+    setMenuOpen(false);
+    setIsLoadingLikes(true);
+    setLikesError(null);
+    setLikedRequest((request) => request + 1);
+  }
+
+  function openReview() {
+    setView("review");
+    setMenuOpen(false);
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetch(apiPath("/candidate-profiles"), { credentials: "include" })
+      .then((res) => {
+        if (res.status === 401) {
+          if (!cancelled) setNeedsLogin(true);
+          return null;
+        }
+        if (!res.ok) throw new Error(`API returned ${res.status}`);
+        return res.json() as Promise<CandidateProfile[]>;
+      })
+      .then((profiles) => {
+        if (cancelled || !profiles) return;
         setCandidateProfiles(profiles);
         setCurrentIndex(0);
+        setNeedsLogin(false);
+        setError(null);
       })
-      .catch((err: Error) => setError(err.message))
-      .finally(() => setIsLoading(false));
+      .catch((err: Error) => {
+        if (!cancelled) setError(`Could not reach API: ${err.message}`);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const currentProfile = candidateProfiles[currentIndex];
@@ -37,8 +131,9 @@ export function App() {
     setError(null);
 
     try {
-      const res = await fetch(`${apiUrl}/swipes`, {
+      const res = await fetch(apiPath("/swipes"), {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           candidateProfileId: currentProfile.id,
@@ -46,7 +141,15 @@ export function App() {
         }),
       });
 
-      if (!res.ok) throw new Error(`API returned ${res.status}`);
+      if (res.status === 401) {
+        setNeedsLogin(true);
+        setHasStartedReviewing(false);
+        throw new Error("Your session expired. Log in again.");
+      }
+
+      if (!res.ok) {
+        throw new Error(`Could not save swipe: API returned ${res.status}`);
+      }
 
       setCurrentIndex((index) => index + 1);
     } catch (err) {
@@ -68,16 +171,22 @@ export function App() {
           </p>
         </header>
 
-        {error && <p className="error">Could not reach API: {error}</p>}
+        {error && <p className="error">{error}</p>}
 
-        <button
-          type="button"
-          className="start-button"
-          disabled={isLoading || Boolean(error)}
-          onClick={() => setHasStartedReviewing(true)}
-        >
-          {isLoading ? "Loading..." : "Start Reviewing"}
-        </button>
+        {needsLogin ? (
+          <a className="start-button" href={apiPath("/auth/login")}>
+            Log in
+          </a>
+        ) : (
+          <button
+            type="button"
+            className="start-button"
+            disabled={isLoading || Boolean(error)}
+            onClick={() => setHasStartedReviewing(true)}
+          >
+            {isLoading ? "Loading..." : "Start Reviewing"}
+          </button>
+        )}
       </main>
     );
   }
@@ -88,15 +197,92 @@ export function App() {
         <button
           type="button"
           className="menu-button"
-          aria-label="Open menu"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          aria-controls="app-menu"
+          onClick={() => setMenuOpen((open) => !open)}
         >
           <span className="menu-icon" aria-hidden="true" />
         </button>
         <p className="review-brand">CareerMatch</p>
+        <a className="logout-link" href={apiPath("/auth/logout")}>
+          Log out
+        </a>
       </header>
 
+      {menuOpen && (
+        <>
+          <button
+            type="button"
+            className="menu-backdrop"
+            aria-label="Close menu"
+            onClick={() => setMenuOpen(false)}
+          />
+          <nav className="menu-panel" id="app-menu">
+            <button
+              type="button"
+              className="menu-item"
+              aria-current={view === "review" ? "page" : undefined}
+              onClick={openReview}
+            >
+              Review Candidates
+            </button>
+            <button
+              type="button"
+              className="menu-item"
+              aria-current={view === "liked" ? "page" : undefined}
+              onClick={openLikedCandidates}
+            >
+              Liked Candidates
+            </button>
+          </nav>
+        </>
+      )}
+
+      {view === "liked" ? (
+        <section className="review-stage">
+          {likesError && <p className="error">{likesError}</p>}
+
+          {isLoadingLikes && <p className="empty-state">Loading liked candidates...</p>}
+
+          {!isLoadingLikes && !likesError && likedProfiles.length === 0 && (
+            <p className="empty-state">You have not liked any candidates yet.</p>
+          )}
+
+          {!isLoadingLikes && !likesError && likedProfiles.length > 0 && (
+            <ul className="liked-list">
+              {likedProfiles.map((profile) => (
+                <li key={profile.id}>
+                  <article className="review-card">
+                    <video
+                      className="review-video"
+                      src={profile.videoUrl}
+                      controls
+                      playsInline
+                      preload="metadata"
+                    >
+                      Your browser does not support embedded video.
+                    </video>
+                    <div className="review-details">
+                      <p className="profile-name">
+                        {profile.firstName} {profile.lastName}
+                      </p>
+                      <p className="profile-title">{profile.title}</p>
+                      <p className="profile-location">{profile.location}</p>
+                      <p className="profile-bio">{profile.bio}</p>
+                      <p className="profile-skills">
+                        Skills: {profile.skills.join(", ")}
+                      </p>
+                    </div>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : (
       <section className="review-stage">
-        {error && <p className="error">Could not reach API: {error}</p>}
+        {error && <p className="error">{error}</p>}
 
         {currentProfile && (
           <>
@@ -152,6 +338,7 @@ export function App() {
           <p className="empty-state">No more candidates to review.</p>
         )}
       </section>
+      )}
     </main>
   );
 }

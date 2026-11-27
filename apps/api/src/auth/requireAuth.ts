@@ -3,12 +3,9 @@ import type { RequestHandler } from "express";
 /**
  * Guards routes that require a logged-in recruiter.
  *
- * Expected flow (not implemented yet):
- * 1. express-session (or equivalent) restores the server session from an HttpOnly cookie
- * 2. Auth0 callback / session loader upserts Recruiter by auth0Id and sets req.recruiter
- * 3. This middleware rejects the request if req.recruiter is missing
- *
- * Do not wire onto routes until Auth0 session middleware is in place.
+ * 1. express-session restores the HttpOnly careermatch.sid cookie
+ * 2. The Auth0 callback upserts Recruiter by auth0Id and stores that id on the session
+ * 3. loadRecruiter sets req.recruiter before this middleware runs
  */
 export const requireAuth: RequestHandler = (req, res, next) => {
   if (!req.recruiter) {

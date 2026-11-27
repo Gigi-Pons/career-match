@@ -1,16 +1,31 @@
-/**
- * Session configuration placeholder for server-side Auth0 (Regular Web App).
- *
- * Planned approach:
- * - express-session with an HttpOnly, Secure (prod), SameSite cookie
- * - Local development: MemoryStore is acceptable for a single-process API
- * - Production: connect-redis (or similar) so sessions survive restarts and scale out
- * - Vite dev proxy forwards /api (and auth routes) to Express so the browser
- *   talks to one origin and cookies stay first-party
- *
- * Auth0 login/callback routes and passport-auth0 (or openid-client) will own
- * creating the session and linking it to a Recruiter row. That wiring is
- * intentionally deferred.
- */
+import session from "express-session";
+import type { AuthEnv } from "./env.js";
 
 export const SESSION_COOKIE_NAME = "careermatch.sid";
+
+/**
+ * Server session for the Auth0 Regular Web App flow.
+ * The default MemoryStore is enough for one local API process.
+ * A shared store (for example Redis) is still required before running more than one API process.
+ */
+export function sessionCookieOptions(
+  env: AuthEnv,
+): session.CookieOptions {
+  return {
+    httpOnly: true,
+    secure: env.secureCookie,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  };
+}
+
+export function sessionMiddleware(env: AuthEnv) {
+  return session({
+    name: SESSION_COOKIE_NAME,
+    secret: env.sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    cookie: sessionCookieOptions(env),
+  });
+}
