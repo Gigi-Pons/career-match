@@ -9,6 +9,33 @@ function apiPath(path: string) {
   return `${apiUrl}${path}`;
 }
 
+function CandidateBio({ bio }: { bio: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const canExpand = bio.trim().length > 140;
+
+  return (
+    <div className="profile-bio-block">
+      <p
+        className={
+          expanded || !canExpand ? "profile-bio" : "profile-bio is-clamped"
+        }
+      >
+        {bio}
+      </p>
+      {canExpand && (
+        <button
+          type="button"
+          className="bio-toggle"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {expanded ? "Show less" : "Show more"}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function App() {
   const [hasStartedReviewing, setHasStartedReviewing] = useState(false);
   const [candidateProfiles, setCandidateProfiles] = useState<CandidateProfile[]>(
@@ -281,12 +308,12 @@ export function App() {
           )}
         </section>
       ) : (
-      <section className="review-stage">
+      <section className="review-stage review-stage-feed">
         {error && <p className="error">{error}</p>}
 
         {currentProfile && (
-          <>
-            <article className="review-card">
+          <article className="review-card review-card-feed">
+            <div className="review-video-frame">
               <video
                 key={currentProfile.id}
                 className="review-video"
@@ -299,39 +326,66 @@ export function App() {
               >
                 Your browser does not support embedded video.
               </video>
+            </div>
 
+            <div className="review-panel">
               <div className="review-details">
                 <p className="profile-name">
                   {currentProfile.firstName} {currentProfile.lastName}
                 </p>
-                <p className="profile-title">{currentProfile.title}</p>
-                <p className="profile-location">{currentProfile.location}</p>
-                <p className="profile-bio">{currentProfile.bio}</p>
+                <p className="profile-title profile-title-stacked">
+                  {currentProfile.title}
+                </p>
+                <p className="profile-location profile-location-stacked">
+                  {currentProfile.location}
+                </p>
+                <p className="profile-meta">
+                  <span className="profile-title">{currentProfile.title}</span>
+                  <span className="profile-meta-sep" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="profile-location">
+                    {currentProfile.location}
+                  </span>
+                </p>
                 <p className="profile-skills">
                   Skills: {currentProfile.skills.join(", ")}
                 </p>
+                {currentProfile.skills.some((skill) => skill.trim()) && (
+                  <p className="skills-label">Skills</p>
+                )}
+                <ul className="skill-chips">
+                  {currentProfile.skills
+                    .map((skill) => skill.trim())
+                    .filter(Boolean)
+                    .map((skill) => (
+                      <li key={skill}>{skill}</li>
+                    ))}
+                </ul>
+                <p className="about-label">About</p>
+                <CandidateBio key={currentProfile.id} bio={currentProfile.bio} />
               </div>
-            </article>
 
-            <div className="actions">
-              <button
-                type="button"
-                className="action-button pass"
-                disabled={isSaving}
-                onClick={() => handleSwipe("PASS")}
-              >
-                Pass
-              </button>
-              <button
-                type="button"
-                className="action-button like"
-                disabled={isSaving}
-                onClick={() => handleSwipe("LIKE")}
-              >
-                Like
-              </button>
+              <div className="actions">
+                <button
+                  type="button"
+                  className="action-button pass"
+                  disabled={isSaving}
+                  onClick={() => handleSwipe("PASS")}
+                >
+                  Pass
+                </button>
+                <button
+                  type="button"
+                  className="action-button like"
+                  disabled={isSaving}
+                  onClick={() => handleSwipe("LIKE")}
+                >
+                  Like
+                </button>
+              </div>
             </div>
-          </>
+          </article>
         )}
 
         {!isLoading && !hasMoreCandidates && (
