@@ -3,7 +3,7 @@ import type { CandidateProfile, SwipeAction } from "@careermatch/shared";
 
 const apiUrl = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
-type AppView = "review" | "liked";
+type AppView = "review" | "liked" | "passed";
 
 function apiPath(path: string) {
   return `${apiUrl}${path}`;
@@ -55,6 +55,11 @@ export function App() {
   const [likedRequest, setLikedRequest] = useState(0);
   const [isLoadingLikes, setIsLoadingLikes] = useState(false);
   const [likesError, setLikesError] = useState<string | null>(null);
+  const [passedProfiles, setPassedProfiles] = useState<CandidateProfile[]>([]);
+  const [passedRequest, setPassedRequest] = useState(0);
+  const [isLoadingPassed, setIsLoadingPassed] = useState(false);
+  const [passedError, setPassedError] = useState<string | null>(null);
+  const [likingPassedId, setLikingPassedId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -104,12 +109,57 @@ export function App() {
     };
   }, [likedRequest]);
 
+  useEffect(() => {
+    if (passedRequest === 0) return;
+
+    let cancelled = false;
+
+    fetch(apiPath("/passed-candidates"), { credentials: "include" })
+      .then((res) => {
+        if (res.status === 401) {
+          if (!cancelled) {
+            setNeedsLogin(true);
+            setHasStartedReviewing(false);
+            setMenuOpen(false);
+          }
+          return null;
+        }
+        if (!res.ok) throw new Error(`API returned ${res.status}`);
+        return res.json() as Promise<CandidateProfile[]>;
+      })
+      .then((profiles) => {
+        if (cancelled || !profiles) return;
+        setPassedProfiles(profiles);
+        setPassedError(null);
+      })
+      .catch((err: Error) => {
+        if (!cancelled) {
+          setPassedError(`Could not load passed candidates: ${err.message}`);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingPassed(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [passedRequest]);
+
   function openLikedCandidates() {
     setView("liked");
     setMenuOpen(false);
     setIsLoadingLikes(true);
     setLikesError(null);
     setLikedRequest((request) => request + 1);
+  }
+
+  function openPassedCandidates() {
+    setView("passed");
+    setMenuOpen(false);
+    setIsLoadingPassed(true);
+    setPassedError(null);
+    setPassedRequest((request) => request + 1);
   }
 
   function openReview() {
@@ -183,6 +233,42 @@ export function App() {
       setError(err instanceof Error ? err.message : "Failed to save swipe");
     } finally {
       setIsSaving(false);
+    }
+  }
+
+  async function handleLikePassed(candidateProfileId: string) {
+    if (likingPassedId) return;
+
+    setLikingPassedId(candidateProfileId);
+    setPassedError(null);
+
+    try {
+      const res = await fetch(apiPath("/swipes"), {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ candidateProfileId }),
+      });
+
+      if (res.status === 401) {
+        setNeedsLogin(true);
+        setHasStartedReviewing(false);
+        throw new Error("Your session expired. Log in again.");
+      }
+
+      if (!res.ok) {
+        throw new Error(`Could not update swipe: API returned ${res.status}`);
+      }
+
+      setPassedProfiles((profiles) =>
+        profiles.filter((profile) => profile.id !== candidateProfileId),
+      );
+    } catch (err) {
+      setPassedError(
+        err instanceof Error ? err.message : "Failed to update swipe",
+      );
+    } finally {
+      setLikingPassedId(null);
     }
   }
 
@@ -262,6 +348,14 @@ export function App() {
             >
               Liked Candidates
             </button>
+            <button
+              type="button"
+              className="menu-item"
+              aria-current={view === "passed" ? "page" : undefined}
+              onClick={openPassedCandidates}
+            >
+              Passed Candidates
+            </button>
           </nav>
         </>
       )}
@@ -301,6 +395,57 @@ export function App() {
                         Skills: {profile.skills.join(", ")}
                       </p>
                     </div>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : view === "passed" ? (
+        <section className="review-stage">
+          {passedError && <p className="error">{passedError}</p>}
+
+          {isLoadingPassed && (
+            <p className="empty-state">Loading passed candidates...</p>
+          )}
+
+          {!isLoadingPassed && !passedError && passedProfiles.length === 0 && (
+            <p className="empty-state">You have not passed any candidates yet.</p>
+          )}
+
+          {!isLoadingPassed && !passedError && passedProfiles.length > 0 && (
+            <ul className="liked-list">
+              {passedProfiles.map((profile) => (
+                <li key={profile.id}>
+                  <article className="review-card">
+                    <video
+                      className="review-video"
+                      src={profile.videoUrl}
+                      controls
+                      playsInline
+                      preload="metadata"
+                    >
+                      Your browser does not support embedded video.
+                    </video>
+                    <div className="review-details">
+                      <p className="profile-name">
+                        {profile.firstName} {profile.lastName}
+                      </p>
+                      <p className="profile-title">{profile.title}</p>
+                      <p className="profile-location">{profile.location}</p>
+                      <p className="profile-bio">{profile.bio}</p>
+                      <p className="profile-skills">
+                        Skills: {profile.skills.join(", ")}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="action-button like passed-like"
+                      disabled={likingPassedId !== null}
+                      onClick={() => handleLikePassed(profile.id)}
+                    >
+                      {likingPassedId === profile.id ? "Saving..." : "Like"}
+                    </button>
                   </article>
                 </li>
               ))}

@@ -4,6 +4,7 @@ import express, { type ErrorRequestHandler } from "express";
 import {
   CandidateProfileSchema,
   CreateSwipeSchema,
+  UpdatePassedSwipeSchema,
 } from "@careermatch/shared";
 import {
   createAuthRouter,
@@ -98,6 +99,68 @@ async function main() {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: "Failed to load liked candidates" });
+    }
+  });
+
+  app.get("/passed-candidates", requireAuth, async (req, res) => {
+    try {
+      const recruiterId = req.recruiter!.id;
+
+      const passes = await prisma.swipe.findMany({
+        where: {
+          recruiterId,
+          action: "PASS",
+        },
+        orderBy: { createdAt: "desc" },
+        select: {
+          candidateProfile: {
+            select: candidateProfileSelect,
+          },
+        },
+      });
+
+      const profiles = passes.map((pass) => pass.candidateProfile);
+      res.json(CandidateProfileSchema.array().parse(profiles));
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Failed to load passed candidates" });
+    }
+  });
+
+  app.patch("/swipes", requireAuth, async (req, res) => {
+    try {
+      const body = UpdatePassedSwipeSchema.parse(req.body);
+      const recruiterId = req.recruiter!.id;
+
+      const updated = await prisma.swipe.updateMany({
+        where: {
+          recruiterId,
+          candidateProfileId: body.candidateProfileId,
+          action: "PASS",
+        },
+        data: {
+          action: "LIKE",
+        },
+      });
+
+      if (updated.count === 0) {
+        res.status(400).json({ message: "Failed to update swipe" });
+        return;
+      }
+
+      const swipe = await prisma.swipe.findUnique({
+        where: {
+          recruiterId_candidateProfileId: {
+            recruiterId,
+            candidateProfileId: body.candidateProfileId,
+          },
+        },
+      });
+
+      res.json(swipe);
+    } catch (error) {
+      console.error(error);
+      res.status(400).json({ message: "Failed to update swipe" });
     }
   });
 

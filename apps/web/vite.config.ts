@@ -30,6 +30,10 @@ export default defineConfig({
         target: "http://localhost:3001",
         changeOrigin: true,
       },
+      "/passed-candidates": {
+        target: "http://localhost:3001",
+        changeOrigin: true,
+      },
       "/swipes": {
         target: "http://localhost:3001",
         changeOrigin: true,

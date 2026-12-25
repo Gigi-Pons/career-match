@@ -20,3 +20,8 @@ export const CreateSwipeSchema = z.object({
   action: SwipeActionSchema,
 });
 export type CreateSwipe = z.infer<typeof CreateSwipeSchema>;
+
+export const UpdatePassedSwipeSchema = z.object({
+  candidateProfileId: z.string().min(1),
+});
+export type UpdatePassedSwipe = z.infer<typeof UpdatePassedSwipeSchema>;

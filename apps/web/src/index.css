@@ -425,6 +425,10 @@ a.start-button {
   max-height: 360px;
 }
 
+.passed-like {
+  margin: 0 1.25rem 1.25rem;
+}
+
 @media (min-width: 900px) {
   .review-stage-feed {
     max-width: 1120px;
